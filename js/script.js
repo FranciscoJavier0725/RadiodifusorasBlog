@@ -1,6 +1,6 @@
 let arregloRadiodifusoras = [];
 const URL_EMISORAS =
-  "https://cdn.jsdelivr.net/gh/FranciscoJavier0725/RadiodifusorasData@main/data/Nuevo_Leon.json";
+  "https://raw.githubusercontent.com/FranciscoJavier0725/RadiodifusorasData/refs/heads/main/data/Nuevo_Leon.json";
 
 /**
  * Obtiene la lista de radiodifusoras desde un archivo JSON
