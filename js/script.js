@@ -1,45 +1,44 @@
-let arregloRadiodifusoras = [
-  {
-    id: "radio1",
-    nameEstacion: "Los 40",
-    audio: "https://18493.live.streamtheworld.com/LOS40_MTYAAC.aac",
-    img: "https://cdn.instant.audio/images/logos/emisoras-com-mx/los-40-monterrey.png",
-  },
-  {
-    id: "radio2",
-    nameEstacion: "Exa 97.3",
-    audio: "https://18213.live.streamtheworld.com/XHRSMTYFM.mp3",
-    img: "https://cdn-profiles.tunein.com/s24582/images/logod.png?t=637853041630000000",
-  },
-  {
-    id: "radio3",
-    nameEstacion: "La Lupe 105.3 FM",
-    audio:
-      "https://mdstrm.com/audio/6737993c9422ca09f9b9ea70/icecast.audio?property=mmradio",
-    img: "https://cdn.instant.audio/images/logos/emisoras-com-mx/la-lupe-monterrey.png",
-  },
-  {
-    id: "radio4",
-    nameEstacion: "La Gran AW 101.3 FM",
-    audio:
-      "https://mdstrm.com/audio/67378ab60639b6fb47c91763/icecast.audio?property=mmradio",
-    img: "https://myradioenvivo.mx/public/uploads/radio_img/la-gran-aw/play_250_250.webp",
-  },
-  {
-    id: "radio5",
-    nameEstacion: "Hits 106.1 Monterrey",
-    audio:
-      "https://mdstrm.com/audio/67378c85b95cc90e1003e224/icecast.audio?property=mmradio",
-    img: "https://i.iheart.com/v3/re/new_assets/6286d54e4820546084492253?ops=fit(960%2C960)%2Cresize(0%2C390)",
-  },
-  {
-    id: "radio6",
-    nameEstacion: "La Ke Buena 104.9 FM",
-    audio:
-      "https://mdstrm.com/audio/6737c447a675400dcf9348d1/icecast.audio?property=mmradio",
-    img: "https://cdn-profiles.tunein.com/s90316/images/logod.png?t=638863890440000000",
-  },
-];
+let arregloRadiodifusoras = [];
+const URL_EMISORAS =
+  "https://cdn.jsdelivr.net/gh/FranciscoJavier0725/RadiodifusorasData@main/data/Nuevo_Leon.json";
+
+/**
+ * Obtiene la lista de radiodifusoras desde un archivo JSON
+ * y adapta sus propiedades al formato utilizado por el reproductor.
+ *
+ * Después de obtener los datos, genera las tarjetas de las emisoras,
+ * inicializa el reproductor de audio y configura el modo oscuro.
+ *
+ * @async
+ * @function obtenerRadiodifusoras
+ * @returns {Promise<void>} Promesa que finaliza cuando se procesan las emisoras.
+ *
+ * @throws {Error} Si ocurre un error al obtener los datos de las emisoras.
+ */
+async function obtenerRadiodifusoras() {
+  try {
+    const respuesta = await fetch(URL_EMISORAS);
+
+    if (!respuesta.ok) {
+      throw new Error("Error al obtener las emisoras");
+    }
+
+    const emisoras = await respuesta.json();
+
+    arregloRadiodifusoras = emisoras.map((emisora) => ({
+      id: emisora.id,
+      nameEstacion: `${emisora.nombre} ${emisora.frecuencia}`,
+      audio: emisora.stream,
+      img: emisora.logo,
+    }));
+
+    generarTarjetas();
+    inicializarReproductor();
+    inicializarModoOscuro();
+  } catch (error) {
+    console.error(error);
+  }
+}
 
 const audio = document.getElementById("emisorasAudio");
 let contenidoAudioHtml = "";
@@ -232,6 +231,4 @@ h3Label.forEach((h3) => {
   h3.style.color = "black";
 });
 
-generarTarjetas();
-inicializarReproductor();
-inicializarModoOscuro();
+obtenerRadiodifusoras();
