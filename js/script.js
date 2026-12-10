@@ -47,6 +47,9 @@ const idToggleBlack = document.getElementById("idToggleBlack");
 const txtBtnBlack = document.getElementById("txtBtnBlack");
 const h3Label = document.querySelectorAll("h3");
 
+const obtenerCofigModoOscuro = localStorage.getItem("Modo oscuro");
+let isModoOscuroActivado = obtenerCofigModoOscuro === "activado";
+
 /**
  * Genera dinámicamente el contenido HTML de las tarjetas de las emisoras de radio.
  * Recorre el arreglo de radiodifusoras y construye una tarjeta para cada emisora,
@@ -202,6 +205,8 @@ function modoOscuro(isActivoModoOscuro = false) {
   });
   const bodyColor = document.querySelector("body");
   bodyColor.style.backgroundColor = isActivoModoOscuro ? "black" : "white";
+  // Actualizar inmeditamente la variable que guarda el modo oscuro
+  isModoOscuroActivado = isActivoModoOscuro;
 }
 
 /**
@@ -209,9 +214,6 @@ function modoOscuro(isActivoModoOscuro = false) {
  * Detecta los cambios de estado y ejecuta la función correspondiente.
  */
 function inicializarModoOscuro() {
-  const obtenerCofigModoOscuro = localStorage.getItem("Modo oscuro");
-  const isModoOscuroActivado = obtenerCofigModoOscuro === "activado";
-
   idToggleBlack.checked = isModoOscuroActivado;
   modoOscuro(isModoOscuroActivado);
 
@@ -255,7 +257,11 @@ function actualizarEcualizador(id, isReproduciendo) {
   ecualizador.style.display = isReproduciendo ? "flex" : "none";
 
   const encabezadoRadio = tarjetaRadio.querySelector("h3");
-  encabezadoRadio.style.color = isReproduciendo ? "cyan" : "white";
+  encabezadoRadio.style.color = isReproduciendo
+    ? "cyan"
+    : isModoOscuroActivado
+      ? "white"
+      : "black";
 }
 
 obtenerRadiodifusoras();
