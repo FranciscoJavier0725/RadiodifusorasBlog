@@ -56,7 +56,16 @@ function generarTarjetas() {
   arregloRadiodifusoras.forEach((radiodifusora, index) => {
     contenidoAudioHtml += `
     <article id="TarjetaRadio-${radiodifusora.id}" class="tarjetaRadio">
-      <h3>${index + 1}.- ${radiodifusora.nameEstacion}</h3>
+      <div class="encabezadoRadio">
+        <h3>${index + 1}.- ${radiodifusora.nameEstacion}</h3>
+        <div class="ecualizador">
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      </div>
       <div class="botonesRadio">
         <span
           id="icono-${radiodifusora.id}"
@@ -164,10 +173,12 @@ function inicializarReproductor() {
           a.pause();
         }
       });
+      actualizarEcualizador(radiodifusora.id, true);
     });
 
     audio.addEventListener("pause", () => {
       icono.textContent = "play_circle";
+      actualizarEcualizador(radiodifusora.id, false);
     });
   });
 }
@@ -230,5 +241,21 @@ function inicializarModoOscuro() {
 h3Label.forEach((h3) => {
   h3.style.color = "black";
 });
+
+/**
+ * Muestra u oculta el ecualizador de una radiodifusora y le cambia el color al titulo,
+ * @param {string} id - Identificador de la radiodifusora.
+ * @param {boolean} isReproduciendo - Estado de reproducción.
+ */
+function actualizarEcualizador(id, isReproduciendo) {
+  const tarjetaRadio = document.getElementById(`TarjetaRadio-${id}`);
+
+  const ecualizador = tarjetaRadio.querySelector(".ecualizador");
+
+  ecualizador.style.display = isReproduciendo ? "flex" : "none";
+
+  const encabezadoRadio = tarjetaRadio.querySelector("h3");
+  encabezadoRadio.style.color = isReproduciendo ? "cyan" : "white";
+}
 
 obtenerRadiodifusoras();
