@@ -50,6 +50,8 @@ const h3Label = document.querySelectorAll("h3");
 const obtenerCofigModoOscuro = localStorage.getItem("Modo oscuro");
 let isModoOscuroActivado = obtenerCofigModoOscuro === "activado";
 
+let h3ColorPlaying = "cyan";
+
 /**
  * Genera dinámicamente el contenido HTML de las tarjetas de las emisoras de radio.
  * Recorre el arreglo de radiodifusoras y construye una tarjeta para cada emisora,
@@ -201,7 +203,12 @@ function modoOscuro(isActivoModoOscuro = false) {
   });
   const h3Label = document.querySelectorAll("h3");
   h3Label.forEach((h3) => {
-    h3.style.color = isActivoModoOscuro ? "white" : "black";
+    let colorActual = h3.style.color;
+    if (colorActual == h3ColorPlaying) {
+      h3.style.color = h3ColorPlaying;
+    } else {
+      h3.style.color = isActivoModoOscuro ? "white" : "black";
+    }
   });
   const bodyColor = document.querySelector("body");
   bodyColor.style.backgroundColor = isActivoModoOscuro ? "black" : "white";
@@ -258,7 +265,7 @@ function actualizarEcualizador(id, isReproduciendo) {
 
   const encabezadoRadio = tarjetaRadio.querySelector("h3");
   encabezadoRadio.style.color = isReproduciendo
-    ? "cyan"
+    ? h3ColorPlaying
     : isModoOscuroActivado
       ? "white"
       : "black";
