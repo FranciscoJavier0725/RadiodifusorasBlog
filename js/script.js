@@ -51,6 +51,7 @@ const obtenerCofigModoOscuro = localStorage.getItem("Modo oscuro");
 let isModoOscuroActivado = obtenerCofigModoOscuro === "activado";
 
 let h3ColorPlaying = "cyan";
+let audioActivo = null;
 
 /**
  * Genera dinámicamente el contenido HTML de las tarjetas de las emisoras de radio.
@@ -166,11 +167,17 @@ function reloadRadio(audioId) {
  * se reproduzcan simultáneamente.
  */
 function inicializarReproductor() {
+  // Configurar los controles multimedia de Android
+  inicializarMediaSession();
+
   arregloRadiodifusoras.forEach((radiodifusora) => {
     const audio = document.getElementById(radiodifusora.id);
     const icono = document.getElementById(`icono-${radiodifusora.id}`);
 
     audio.addEventListener("play", () => {
+      // Guardar la estación que está reproduciéndose
+      audioActivo = audio;
+
       icono.textContent = "pause_circle";
       // Pausar los demas audios disponibles
       document.querySelectorAll("audio").forEach((a) => {
@@ -179,11 +186,19 @@ function inicializarReproductor() {
         }
       });
       actualizarEcualizador(radiodifusora.id, true);
+
+      // Actualizar la información de Android
+      actualizarMediaSession(radiodifusora);
     });
 
     audio.addEventListener("pause", () => {
       icono.textContent = "play_circle";
       actualizarEcualizador(radiodifusora.id, false);
+
+      // Actualizar el estado de reproducción
+      if (audioActivo === audio && "mediaSession" in navigator) {
+        navigator.mediaSession.playbackState = "paused";
+      }
     });
   });
 }
@@ -269,6 +284,51 @@ function actualizarEcualizador(id, isReproduciendo) {
     : isModoOscuroActivado
       ? "white"
       : "black";
+}
+
+/**
+ * Actualiza la información multimedia de la estación activa.
+ * Permite mostrar el nombre y logotipo en la pantalla de bloqueo.
+ *
+ * @param {Object} radiodifusora - Información de la estación.
+ */
+function actualizarMediaSession(radiodifusora) {
+  if (!("mediaSession" in navigator)) return;
+
+  navigator.mediaSession.metadata = new MediaMetadata({
+    title: radiodifusora.nameEstacion,
+    artist: "Radio en vivo",
+    album: "Radiodifusoras de Nuevo León",
+    artwork: [
+      {
+        src: radiodifusora.img,
+      },
+    ],
+  });
+
+  navigator.mediaSession.playbackState = "playing";
+}
+
+/**
+ * Configura los controles multimedia del dispositivo.
+ * Permite reproducir y pausar desde la pantalla bloqueada.
+ */
+function inicializarMediaSession() {
+  if (!("mediaSession" in navigator)) return;
+
+  navigator.mediaSession.setActionHandler("play", () => {
+    if (audioActivo) {
+      audioActivo.play().catch((err) => {
+        console.log("Error al reanudar la transmisión:", err);
+      });
+    }
+  });
+
+  navigator.mediaSession.setActionHandler("pause", () => {
+    if (audioActivo) {
+      audioActivo.pause();
+    }
+  });
 }
 
 obtenerRadiodifusoras();
